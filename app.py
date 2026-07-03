@@ -41,6 +41,26 @@ async def signal(request):
         })
 
 
+# =====================================
+# TRADE LEVELS API (NEW)
+# =====================================
+
+async def trade_levels(request):
+
+    try:
+
+        data = engine.analyse()
+
+        return web.json_response(data["signal"])
+
+    except Exception as e:
+
+        return web.json_response({
+            "status": "error",
+            "message": str(e)
+        })
+
+
 async def quote(request):
 
     try:
@@ -73,6 +93,10 @@ app.router.add_get("/", home)
 app.router.add_get("/api/health", health)
 app.router.add_get("/api/market", market)
 app.router.add_get("/api/signal", signal)
+
+# NEW API
+app.router.add_get("/api/trade-levels", trade_levels)
+
 app.router.add_get("/api/quote", quote)
 app.router.add_get("/api/candles", candles)
 
