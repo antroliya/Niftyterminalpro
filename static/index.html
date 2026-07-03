@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NiftyTerminal Pro</title>
+
+<link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>NiftyTerminal Pro</h1>
+        <p>Professional Trading Dashboard</p>
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="title">NIFTY PRICE</div>
+            <div class="value" id="price">Loading...</div>
+        </div>
+
+        <div class="card">
+            <div class="title">SIGNAL</div>
+            <div class="value" id="signal">Loading...</div>
+        </div>
+
+        <div class="card">
+            <div class="title">CONFIDENCE</div>
+            <div class="value" id="confidence">0%</div>
+        </div>
+
+        <div class="card">
+            <div class="title">ENTRY</div>
+            <div class="value" id="entry">0.00</div>
+        </div>
+
+        <div class="card">
+            <div class="title">STOP LOSS</div>
+            <div class="value" id="sl">0.00</div>
+        </div>
+
+        <div class="card">
+            <div class="title">TARGET 1</div>
+            <div class="value" id="t1">0.00</div>
+        </div>
+
+        <div class="card">
+            <div class="title">TARGET 2</div>
+            <div class="value" id="t2">0.00</div>
+        </div>
+
+        <div class="card">
+            <div class="title">LAST UPDATED</div>
+            <div class="value" id="updated">--:--:--</div>
+        </div>
+
+    </div>
+
+    <!-- Live Chart -->
+
+    <div class="chart-card">
+
+        <h2>📈 Live Candlestick Chart</h2>
+
+        <div id="chart">
+
+            Chart Loading...
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        © 2026 NiftyTerminal Pro
+    </div>
+
+</div>
+
+<!-- TradingView Lightweight Charts -->
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+
+<script src="/static/app.js"></script>
+
+<script src="/static/charts.js"></script>
+<script src="/static/charts/chart.js"></script>
+<script src="/static/charts/ema.js"></script>
+<script src="/static/charts/volume.js"></script>
+<script src="/static/charts/markers.js"></script>
+<script src="/static/charts/price_lines.js"></script>
+<script src="/static/charts/rsi.js"></script>
+<script src="/static/charts/macd.js"></script>
+
+</body>
+
+</html>

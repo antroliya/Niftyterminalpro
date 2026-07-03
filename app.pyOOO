@@ -1,0 +1,83 @@
+from aiohttp import web
+
+from config import HOST, PORT, APP_NAME, APP_VERSION
+from yahoo import YahooAPI
+
+
+async def home(request):
+
+    html = f"""
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{APP_NAME}</title>
+</head>
+
+<body style="background:#101820;color:white;font-family:Arial;text-align:center;padding-top:120px;">
+
+<h1>{APP_NAME}</h1>
+
+<h2>Version {APP_VERSION}</h2>
+
+<p>Server Running Successfully</p>
+
+</body>
+</html>
+"""
+
+    return web.Response(
+        text=html,
+        content_type="text/html"
+    )
+
+
+async def health(request):
+
+    return web.json_response(
+        {
+            "status": "ok",
+            "app": APP_NAME,
+            "version": APP_VERSION
+        }
+    )
+
+
+async def market(request):
+
+    try:
+
+        api = YahooAPI()
+
+        data = api.last_price()
+
+        return web.json_response(data)
+
+    except Exception as e:
+
+        return web.json_response(
+            {
+                "status": "error",
+                "message": str(e)
+            },
+            status=500
+        )
+
+
+def create_app():
+
+    app = web.Application()
+
+    app.router.add_get("/", home)
+    app.router.add_get("/api/health", health)
+    app.router.add_get("/api/market", market)
+
+    return app
+
+
+if __name__ == "__main__":
+
+    web.run_app(
+        create_app(),
+        host=HOST,
+        port=PORT
+    )
