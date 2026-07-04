@@ -67,8 +67,8 @@ async function loadChart() {
         const data = await response.json();
 
         candles.setData(data);
-		
-		window.candleData = data;
+
+        window.candleData = data;
 
         volume.setData(
             data.map(c => ({
