@@ -1,6 +1,64 @@
 let lastSignal = "";
 
 // ==========================
+// PLAY SOUND
+// ==========================
+function playAlert(signal) {
+
+    try {
+
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        const audio = new AudioContextClass();
+
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+
+        osc.connect(gain);
+        gain.connect(audio.destination);
+
+        if (signal.includes("BUY")) {
+
+            osc.frequency.value = 900;
+
+        }
+        else if (signal.includes("SELL")) {
+
+            osc.frequency.value = 450;
+
+        }
+        else {
+
+            osc.frequency.value = 650;
+
+        }
+
+        osc.type = "sine";
+
+        gain.gain.setValueAtTime(
+            0.20,
+            audio.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            audio.currentTime + 0.25
+        );
+
+        osc.start();
+        osc.stop(audio.currentTime + 0.25);
+
+    }
+    catch (e) {
+
+        console.log(e);
+
+    }
+
+}
+
+// ==========================
 // SHOW NOTIFICATION
 // ==========================
 function showNotification(oldSignal, newSignal) {
@@ -98,23 +156,27 @@ async function loadData() {
 
         }
 
-        // ==========================
-        // SIGNAL CHANGE NOTIFICATION
-        // ==========================
+// ==========================
+// SIGNAL CHANGE NOTIFICATION
+// ==========================
 
-        if (
-            lastSignal !== "" &&
-            lastSignal !== data.signal.signal
-        ) {
+if (
+    lastSignal !== "" &&
+    lastSignal !== data.signal.signal
+) {
 
-            showNotification(
-                lastSignal,
-                data.signal.signal
-            );
+    showNotification(
+        lastSignal,
+        data.signal.signal
+    );
 
-        }
+    playAlert(
+        data.signal.signal
+    );
 
-        lastSignal = data.signal.signal;
+}
+
+lastSignal = data.signal.signal;
 
         // ==========================
         // LAST UPDATED
