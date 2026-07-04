@@ -24,140 +24,190 @@ const chart = LightweightCharts.createChart(
     }
 );
 
-// Candlestick Series
+// ==========================
+// SERIES
+// ==========================
+
 const candles = chart.addCandlestickSeries();
 
-// Volume Series
 const volume = chart.addHistogramSeries({
-    priceFormat: {
-        type: "volume"
-    },
+    priceFormat: { type: "volume" },
     priceScaleId: ""
 });
 
 volume.priceScale().applyOptions({
-    scaleMargins: {
-        top: 0.82,
-        bottom: 0
-    }
+    scaleMargins: { top: 0.82, bottom: 0 }
 });
 
-// EMA20
-const ema20 = chart.addLineSeries({
-    color: "#00ff99",
-    lineWidth: 2,
-    title: "EMA20"
-});
+const ema20 = chart.addLineSeries({ color: "#00ff99", lineWidth: 2 });
+const ema50 = chart.addLineSeries({ color: "#ff9800", lineWidth: 2 });
+const ema200 = chart.addLineSeries({ color: "#ff1744", lineWidth: 2 });
 
-// EMA50
-const ema50 = chart.addLineSeries({
-    color: "#ff9800",
-    lineWidth: 2,
-    title: "EMA50"
-});
+// Price lines storage
+let priceLines = [];
 
-// EMA200
-const ema200 = chart.addLineSeries({
-    color: "#ff1744",
-    lineWidth: 2,
-    title: "EMA200"
-});
+// ==========================
+// LOAD CHART DATA
+// ==========================
 
 async function loadChart() {
 
-    const response = await fetch("/api/candles");
+    try {
 
-    const data = await response.json();
+        const response = await fetch("/api/candles");
+        const data = await response.json();
 
-    // Candles
-    candles.setData(data);
+        candles.setData(data);
 
-    // BUY / SELL Markers
-    const markers = [];
+        volume.setData(
+            data.map(c => ({
+                time: c.time,
+                value: c.volume,
+                color: c.close >= c.open ? "#22c55e" : "#ef4444"
+            }))
+        );
 
-    for (let i = 1; i < data.length; i++) {
+        ema20.setData(data.map(c => ({ time: c.time, value: c.ema20 })));
+        ema50.setData(data.map(c => ({ time: c.time, value: c.ema50 })));
+        ema200.setData(data.map(c => ({ time: c.time, value: c.ema200 })));
 
-        const prev = data[i - 1];
-        const curr = data[i];
+        // BUY / SELL MARKERS
+        const markers = [];
 
-        // BUY Cross
-        if (
-            prev.ema20 <= prev.ema50 &&
-            curr.ema20 > curr.ema50
-        ) {
-            markers.push({
-                time: curr.time,
-                position: "belowBar",
-                color: "#22c55e",
-                shape: "arrowUp",
-                text: "BUY"
-            });
+        for (let i = 1; i < data.length; i++) {
+
+            const prev = data[i - 1];
+            const curr = data[i];
+
+            if (prev.ema20 <= prev.ema50 && curr.ema20 > curr.ema50) {
+                markers.push({
+                    time: curr.time,
+                    position: "belowBar",
+                    color: "#22c55e",
+                    shape: "arrowUp",
+                    text: "BUY"
+                });
+            }
+
+            if (prev.ema20 >= prev.ema50 && curr.ema20 < curr.ema50) {
+                markers.push({
+                    time: curr.time,
+                    position: "aboveBar",
+                    color: "#ef4444",
+                    shape: "arrowDown",
+                    text: "SELL"
+                });
+            }
         }
 
-        // SELL Cross
-        if (
-            prev.ema20 >= prev.ema50 &&
-            curr.ema20 < curr.ema50
-        ) {
-            markers.push({
-                time: curr.time,
-                position: "aboveBar",
-                color: "#ef4444",
-                shape: "arrowDown",
-                text: "SELL"
-            });
-        }
-    }
-
-    // Marker Apply
-    if (typeof candles.setMarkers === "function") {
         candles.setMarkers(markers);
+
+    } catch (err) {
+        console.log("Chart Error:", err);
     }
-
-    // Volume
-    volume.setData(
-        data.map(c => ({
-            time: c.time,
-            value: c.volume,
-            color: c.close >= c.open
-                ? "#22c55e"
-                : "#ef4444"
-        }))
-    );
-
-    // EMA20
-    ema20.setData(
-        data.map(c => ({
-            time: c.time,
-            value: c.ema20
-        }))
-    );
-
-    // EMA50
-    ema50.setData(
-        data.map(c => ({
-            time: c.time,
-            value: c.ema50
-        }))
-    );
-
-    // EMA200
-    ema200.setData(
-        data.map(c => ({
-            time: c.time,
-            value: c.ema200
-        }))
-    );
 }
 
+// ==========================
+// LOAD SIGNALS + LINES
+// ==========================
+
+async function loadSignals() {
+
+    try {
+
+        const res = await fetch("/api/signal");
+        const data = await res.json();
+
+        const levels = data.signal;
+
+        if (!levels) return;
+
+        // Remove old price lines safely
+        if (priceLines.length > 0) {
+            priceLines.forEach(line => {
+                try {
+                    candles.removePriceLine(line);
+                } catch (e) {}
+            });
+        }
+
+        priceLines = [];
+
+        // ENTRY
+        priceLines.push(candles.createPriceLine({
+            price: levels.entry,
+            color: "#facc15",
+            lineWidth: 2,
+            lineStyle: 0,
+            axisLabelVisible: true,
+            title: "ENTRY"
+        }));
+
+        // SL
+        priceLines.push(candles.createPriceLine({
+            price: levels.stoploss,
+            color: "#ef4444",
+            lineWidth: 2,
+            lineStyle: 2,
+            axisLabelVisible: true,
+            title: "SL"
+        }));
+
+        // T1
+        priceLines.push(candles.createPriceLine({
+            price: levels.target1,
+            color: "#22c55e",
+            lineWidth: 2,
+            lineStyle: 0,
+            axisLabelVisible: true,
+            title: "T1"
+        }));
+
+        // T2
+        priceLines.push(candles.createPriceLine({
+            price: levels.target2,
+            color: "#3b82f6",
+            lineWidth: 2,
+            lineStyle: 0,
+            axisLabelVisible: true,
+            title: "T2"
+        }));
+
+        // SIGNAL PANEL
+        const panel = document.getElementById("signalBox");
+
+        if (panel) {
+            panel.innerHTML = `
+                <b>Signal:</b> ${data.signal.signal}<br>
+                <b>Confidence:</b> ${data.signal.confidence}%<br>
+                <b>Entry:</b> ${levels.entry}<br>
+                <b>SL:</b> ${levels.stoploss}<br>
+                <b>T1:</b> ${levels.target1}<br>
+                <b>T2:</b> ${levels.target2}
+            `;
+        }
+
+    } catch (err) {
+        console.log("Signal Error:", err);
+    }
+}
+
+// ==========================
+// INIT
+// ==========================
+
 loadChart();
+loadSignals();
 
-setInterval(loadChart, 5000);
+// AUTO REFRESH
+setInterval(() => {
+    loadChart();
+    loadSignals();
+}, 5000);
 
+// RESIZE
 window.addEventListener("resize", () => {
-
     chart.applyOptions({
         width: document.getElementById("chart").clientWidth
     });
-
 });

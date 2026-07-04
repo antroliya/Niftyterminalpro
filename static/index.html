@@ -10,9 +10,29 @@
 
 <link rel="stylesheet" href="/static/style.css">
 
+<!-- Signal Panel Style -->
+<style>
+#signalBox {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: #111827;
+    padding: 12px 15px;
+    border-radius: 10px;
+    color: #fff;
+    font-family: Arial;
+    font-size: 13px;
+    border: 1px solid #2d3748;
+    z-index: 999;
+    min-width: 160px;
+}
+</style>
+
 </head>
 
 <body>
+
+<div id="notification"></div>
 
 <div class="container">
 
@@ -65,16 +85,18 @@
 
     </div>
 
-    <!-- Live Chart -->
+    <!-- Signal Overlay Panel -->
+    <div id="signalBox">
+        Loading signal...
+    </div>
 
+    <!-- Live Chart -->
     <div class="chart-card">
 
         <h2>📈 Live Candlestick Chart</h2>
 
         <div id="chart">
-
             Chart Loading...
-
         </div>
 
     </div>
@@ -85,19 +107,11 @@
 
 </div>
 
-<!-- TradingView Lightweight Charts -->
+<!-- Lightweight Charts -->
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 
 <script src="/static/app.js"></script>
-
 <script src="/static/charts.js"></script>
-<script src="/static/charts/chart.js"></script>
-<script src="/static/charts/ema.js"></script>
-<script src="/static/charts/volume.js"></script>
-<script src="/static/charts/markers.js"></script>
-<script src="/static/charts/price_lines.js"></script>
-<script src="/static/charts/rsi.js"></script>
-<script src="/static/charts/macd.js"></script>
 
 </body>
 
