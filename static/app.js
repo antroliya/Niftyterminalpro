@@ -1,5 +1,7 @@
 let lastSignal = "";
 
+let signalHistory = [];
+
 // ==========================
 // PLAY SOUND
 // ==========================
@@ -95,6 +97,46 @@ function showNotification(oldSignal, newSignal) {
 }
 
 // ==========================
+// SIGNAL HISTORY
+// ==========================
+
+function updateHistory(signal) {
+
+    const now = new Date().toLocaleTimeString();
+
+    let cls = "history-hold";
+
+    if (signal.includes("BUY")) {
+
+        cls = "history-buy";
+
+    }
+    else if (signal.includes("SELL")) {
+
+        cls = "history-sell";
+
+    }
+
+    signalHistory.unshift(
+        `<div>
+            <span class="history-time">${now}</span>
+            <span class="${cls}">${signal}</span>
+        </div>`
+    );
+
+    // Keep only last 20 signals
+    if (signalHistory.length > 20) {
+
+        signalHistory.pop();
+
+    }
+
+    document.getElementById("historyBox").innerHTML =
+        signalHistory.join("");
+
+}
+
+// ==========================
 // LOAD DATA
 // ==========================
 async function loadData() {
@@ -174,9 +216,19 @@ if (
         data.signal.signal
     );
 
+    updateHistory(
+        data.signal.signal
+    );
+	
 }
 
 lastSignal = data.signal.signal;
+
+if (signalHistory.length === 0) {
+
+    updateHistory(data.signal.signal);
+
+}
 
         // ==========================
         // LAST UPDATED

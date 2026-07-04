@@ -173,3 +173,57 @@ body {
 #notification.hold {
     border-left-color: #facc15;
 }
+
+/* ==========================
+   SIGNAL HISTORY
+========================== */
+
+#historyBox{
+
+    background:#111827;
+
+    border-radius:10px;
+
+    padding:15px;
+
+    min-height:180px;
+
+    max-height:250px;
+
+    overflow-y:auto;
+
+    font-size:15px;
+
+    line-height:28px;
+
+    color:#e5e7eb;
+
+}
+
+.history-buy{
+
+    color:#22c55e;
+    font-weight:bold;
+
+}
+
+.history-sell{
+
+    color:#ef4444;
+    font-weight:bold;
+
+}
+
+.history-hold{
+
+    color:#facc15;
+    font-weight:bold;
+
+}
+
+.history-time{
+
+    color:#94a3b8;
+    margin-right:10px;
+
+}
