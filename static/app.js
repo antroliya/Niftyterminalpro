@@ -137,6 +137,53 @@ function updateHistory(signal) {
 }
 
 // ==========================
+// RISK / REWARD
+// ==========================
+
+function updateRiskReward(signal) {
+
+    const entry = signal.entry;
+    const sl = signal.stoploss;
+    const target = signal.target1;
+
+    let risk = 0;
+    let reward = 0;
+
+    if (signal.signal.includes("SELL")) {
+
+        risk = sl - entry;
+        reward = entry - target;
+
+    } else {
+
+        risk = entry - sl;
+        reward = target - entry;
+
+    }
+
+    const ratio = reward / risk;
+
+    document.getElementById("rrEntry").innerText =
+        entry.toFixed(2);
+
+    document.getElementById("rrSL").innerText =
+        sl.toFixed(2);
+
+    document.getElementById("rrTarget").innerText =
+        target.toFixed(2);
+
+    document.getElementById("rrRisk").innerText =
+        risk.toFixed(2);
+
+    document.getElementById("rrReward").innerText =
+        reward.toFixed(2);
+
+    document.getElementById("rrRatio").innerText =
+        "1 : " + ratio.toFixed(2);
+
+}
+
+// ==========================
 // LOAD DATA
 // ==========================
 async function loadData() {
@@ -229,6 +276,14 @@ if (signalHistory.length === 0) {
     updateHistory(data.signal.signal);
 
 }
+
+// ==========================
+// RISK / REWARD
+// ==========================
+
+updateRiskReward(
+    data.signal
+);
 
         // ==========================
         // LAST UPDATED
