@@ -44,7 +44,16 @@ const ema50 = chart.addLineSeries({ color: "#ff9800", lineWidth: 2 });
 const ema200 = chart.addLineSeries({ color: "#ff1744", lineWidth: 2 });
 
 // Price lines storage
+
+// Price lines storage
+
+let livePriceLine = null;
+
 let priceLines = [];
+
+let dayHighLine = null;
+
+let dayLowLine = null;
 
 // ==========================
 // LOAD CHART DATA
@@ -58,6 +67,8 @@ async function loadChart() {
         const data = await response.json();
 
         candles.setData(data);
+		
+		window.candleData = data;
 
         volume.setData(
             data.map(c => ({
@@ -172,6 +183,87 @@ async function loadSignals() {
             axisLabelVisible: true,
             title: "T2"
         }));
+		
+
+// ==========================
+// LIVE PRICE LINE
+// ==========================
+
+// Remove previous live line
+
+if (livePriceLine) {
+    candles.removePriceLine(livePriceLine);
+}
+
+let liveColor = "#facc15";
+
+if (data.price > levels.entry) {
+
+    liveColor = "#22c55e";
+
+}
+else if (data.price < levels.entry) {
+
+    liveColor = "#ef4444";
+
+}
+
+livePriceLine = candles.createPriceLine({
+
+    price: data.price,
+
+    color: liveColor,
+
+    lineWidth: 3,
+
+    lineStyle: 0,
+
+    axisLabelVisible: true,
+
+    title: `LIVE ${data.price.toFixed(2)}`
+
+});
+
+// ==========================
+// DAY HIGH / DAY LOW
+// ==========================
+
+if (dayHighLine) {
+    candles.removePriceLine(dayHighLine);
+}
+
+if (dayLowLine) {
+    candles.removePriceLine(dayLowLine);
+}
+
+const highs = window.candleData.map(c => c.high);
+const lows = window.candleData.map(c => c.low);
+
+const dayHigh = Math.max(...highs);
+const dayLow = Math.min(...lows);
+
+dayHighLine = candles.createPriceLine({
+    price: dayHigh,
+    color: "#22c55e",
+    lineWidth: 2,
+    lineStyle: 2,
+    axisLabelVisible: true,
+    title: "DAY HIGH"
+});
+
+dayLowLine = candles.createPriceLine({
+    price: dayLow,
+    color: "#ef4444",
+    lineWidth: 2,
+    lineStyle: 2,
+    axisLabelVisible: true,
+    title: "DAY LOW"
+});
+
+// ==========================
+// SIGNAL PANEL
+// ==========================
+
 
         // SIGNAL PANEL
         const panel = document.getElementById("signalBox");
