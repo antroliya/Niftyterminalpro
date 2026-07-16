@@ -1,22 +1,14 @@
 @echo off
-title NiftyTerminal Pro v3
+title NiftyTerminal Pro
 
-echo.
-echo ====================================
-echo      NiftyTerminal Pro v3
-echo ====================================
-echo.
-
-if not exist ".venv" (
-    echo Creating Virtual Environment...
-    python -m venv .venv
+if not exist ".venv\Scripts\activate.bat" (
+    echo Virtual Environment not found.
+    echo Run install.bat first.
+    pause
+    exit /b
 )
 
 call .venv\Scripts\activate
-
-python -m pip install --upgrade pip
-
-pip install -r requirements.txt
 
 echo.
 echo Starting NiftyTerminal Pro...

@@ -15,8 +15,9 @@ body {
 ========================== */
 
 .container {
-    width: 1100px;
-    margin: 30px auto;
+    width: 98%;
+    max-width: 100%;
+    margin: 0 auto;
 }
 
 /* ==========================
@@ -25,12 +26,17 @@ body {
 
 .header {
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 15px;
 }
 
 .header h1 {
     color: #00ff99;
-    font-size: 36px;
+    font-size: 26px;
+}
+
+.header p {
+    font-size: 13px;
+    color: #94a3b8;
 }
 
 /* ==========================
@@ -39,14 +45,14 @@ body {
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
 }
 
 .card {
     background: #1e293b;
-    border-radius: 12px;
-    padding: 20px;
+    border-radius: 10px;
+    padding: 8px 10px;
     box-shadow: 0 0 10px rgba(0, 0, 0, .3);
     transition: 0.2s;
 }
@@ -58,13 +64,19 @@ body {
 
 .title {
     color: #94a3b8;
-    font-size: 15px;
+    font-size: 11px;
 }
 
 .value {
-    margin-top: 10px;
-    font-size: 32px;
+    margin-top: 3px;
+    font-size: 16px;
     font-weight: bold;
+}
+
+.price-change {
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 2px;
 }
 
 /* ==========================
@@ -88,9 +100,10 @@ body {
 ========================== */
 
 .footer {
-    margin-top: 30px;
+    margin-top: 14px;
     text-align: center;
     color: #94a3b8;
+    font-size: 12px;
 }
 
 /* ==========================
@@ -98,49 +111,31 @@ body {
 ========================== */
 
 .chart-card {
-    margin-top: 30px;
+    margin-top: 10px;
     background: #1e293b;
     border-radius: 12px;
-    padding: 20px;
+    padding: 10px 12px;
     box-shadow: 0 0 10px rgba(0, 0, 0, .3);
 }
 
 .chart-card h2 {
-    margin-bottom: 20px;
+    margin-bottom: 6px;
     color: #00ff99;
-    font-size: 22px;
+    font-size: 14px;
 }
 
 /* Chart container */
 #chart {
     width: 100%;
-    height: 500px;
+    /* FIX: was 500px while charts.js created the chart at a
+       hardcoded 700px - the extra 200px (exactly where the volume
+       histogram and time axis live, both anchored to the bottom)
+       was being clipped off by overflow:hidden below. Now charts.js
+       reads this height directly instead of hardcoding its own. */
+    height: 580px;
     border-radius: 10px;
     overflow: hidden;
     background: #111827;
-}
-
-/* ==========================
-   SIGNAL PANEL (NEW)
-========================== */
-
-#signalBox {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    background: rgba(17, 24, 39, 0.95);
-    padding: 12px 15px;
-    border-radius: 10px;
-    color: #fff;
-    font-size: 13px;
-    border: 1px solid #2d3748;
-    min-width: 170px;
-    z-index: 999;
-    box-shadow: 0 0 10px rgba(0, 255, 153, 0.1);
-}
-
-#signalBox b {
-    color: #00ff99;
 }
 
 /* ==========================
@@ -184,17 +179,17 @@ body {
 
     border-radius:10px;
 
-    padding:15px;
+    padding:8px;
 
-    min-height:180px;
+    min-height:230px;
 
-    max-height:250px;
+    max-height:230px;
 
     overflow-y:auto;
 
-    font-size:15px;
+    font-size:12px;
 
-    line-height:28px;
+    line-height:20px;
 
     color:#e5e7eb;
 
@@ -228,6 +223,14 @@ body {
 
 }
 
+.history-extra{
+
+    color:#94a3b8;
+    font-size:11px;
+    margin-left:6px;
+
+}
+
 /* ==========================
    RISK / REWARD PANEL
 ========================== */
@@ -238,7 +241,7 @@ body {
 
     border-radius:10px;
 
-    padding:15px;
+    padding:4px 10px;
 
 }
 
@@ -250,7 +253,7 @@ body {
 
     align-items:center;
 
-    padding:10px 0;
+    padding:3px 0;
 
     border-bottom:1px solid #334155;
 
@@ -266,7 +269,7 @@ body {
 
     color:#94a3b8;
 
-    font-size:15px;
+    font-size:12px;
 
 }
 
@@ -274,8 +277,468 @@ body {
 
     color:#ffffff;
 
-    font-size:18px;
+    font-size:14px;
 
     font-weight:bold;
 
+}
+
+/* ==========================
+   MAIN DASHBOARD LAYOUT
+========================== */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 5fr 1.6fr;
+    gap: 10px;
+    width: 100%;
+}
+
+.side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* FIX: Signal History used to be a short, fixed-height box (80-
+   100px) that left a visible gap below Risk/Reward. Bumped up to a
+   fixed, modest height instead of the earlier percentage/flex-grow
+   approach, which over-stretched the whole sidebar and pushed the
+   bottom row of cards onto a second page. */
+.side-card-history {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==========================
+   MINI CARD ROW (Option Chain / PCR Gauge / Max Pain)
+========================== */
+
+.mini-card-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.mini-card {
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.mini-card h2 {
+    align-self: flex-start;
+}
+
+.mini-card-sub {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+/* Option Chain card */
+
+.oc-row {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.oc-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.oc-label {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.oc-value {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.oc-call {
+    color: #22c55e;
+}
+
+.oc-put {
+    color: #ef4444;
+}
+
+.oc-change {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+/* PCR Gauge card */
+
+#pcrGaugeWrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 0;
+}
+
+#pcrNeedle {
+    transition: transform 0.6s ease;
+}
+
+#pcrValueBig {
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: -10px;
+    color: #ffffff;
+}
+
+#pcrSentiment {
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 2px;
+}
+
+/* Max Pain card */
+
+#maxPainValue {
+    font-size: 20px;
+    font-weight: bold;
+    color: #a855f7;
+    margin-top: 6px;
+}
+
+/* Market Trend card */
+
+#trendValue {
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 6px;
+}
+
+#trendValue.buy {
+    color: #22c55e;
+}
+
+#trendValue.sell {
+    color: #ef4444;
+}
+
+#trendValue.hold {
+    color: #facc15;
+}
+/* ==========================
+   ANGEL ONE SETTINGS
+========================== */
+
+#settingsBtn {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 998;
+    box-shadow: 0 0 10px rgba(0, 0, 0, .3);
+    transition: 0.2s;
+}
+
+#settingsBtn:hover {
+    background: #334155;
+    transform: rotate(20deg);
+}
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 9998;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.modal-box {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 24px;
+    width: 90%;
+    max-width: 420px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, .5);
+}
+
+.modal-box h2 {
+    color: #00ff99;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.modal-sub {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 14px;
+    line-height: 1.5;
+}
+
+.settings-status {
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 14px;
+    padding: 8px 10px;
+    border-radius: 6px;
+}
+
+.settings-status.connected {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22c55e;
+}
+
+.settings-status.not-connected {
+    background: rgba(148, 163, 184, 0.15);
+    color: #94a3b8;
+}
+
+.modal-box label {
+    display: block;
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 10px;
+    margin-bottom: 4px;
+}
+
+.modal-box input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    background: #111827;
+    color: #ffffff;
+    font-size: 13px;
+}
+
+.modal-box input:focus {
+    outline: none;
+    border-color: #00ff99;
+}
+
+#settingsMessage {
+    font-size: 12px;
+    margin-top: 10px;
+    min-height: 16px;
+}
+
+#settingsMessage.error {
+    color: #ef4444;
+}
+
+#settingsMessage.success {
+    color: #22c55e;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.modal-actions button {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-secondary {
+    background: #334155;
+    color: #e5e7eb;
+}
+
+.btn-primary {
+    background: #00ff99;
+    color: #0f172a;
+}
+
+
+/* Market Levels as a compact mini-card (5th card in the row) */
+
+.mini-card-list {
+    align-items: stretch;
+    text-align: left;
+}
+
+#marketPanel {
+    width: 100%;
+}
+
+.mini-card-list h2 {
+    text-align: left;
+}
+
+.mini-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid #334155;
+    font-size: 12px;
+}
+
+.mini-row:last-child {
+    border-bottom: none;
+}
+
+.mini-row span:first-child {
+    color: #94a3b8;
+}
+
+.mini-row span:last-child {
+    color: #ffffff;
+    font-weight: bold;
+}
+
+/* ==========================
+   TIMEFRAME SELECTOR
+========================== */
+
+.chart-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.chart-header-row h2 {
+    margin-bottom: 0;
+}
+
+#timeframeSelector {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.tf-btn {
+    background: #111827;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+.tf-btn:hover {
+    background: #1e293b;
+    color: #e5e7eb;
+    border-color: #4b5563;
+}
+
+.tf-btn.tf-active {
+    background: #00ff99;
+    color: #0f172a;
+    border-color: #00ff99;
+}
+
+/* ==========================
+   TRADE WIN RATE CARD + MODAL
+========================== */
+
+#winRateValue {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 6px;
+}
+
+#winRateValue.buy {
+    color: #22c55e;
+}
+
+#winRateValue.sell {
+    color: #ef4444;
+}
+
+#winRateValue.hold {
+    color: #94a3b8;
+}
+
+.trade-perf-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.trade-perf-stat {
+    background: #111827;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+}
+
+.trade-perf-stat .stat-label {
+    font-size: 11px;
+    color: #94a3b8;
+    display: block;
+}
+
+.trade-perf-stat .stat-value {
+    font-size: 18px;
+    font-weight: bold;
+    display: block;
+    margin-top: 4px;
+}
+
+.trade-perf-subheading {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 16px;
+    margin-bottom: 8px;
+}
+
+.reason-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #111827;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    font-size: 12px;
+}
+
+.reason-row .reason-name {
+    color: #e5e7eb;
+}
+
+.reason-row .reason-loss-rate {
+    font-weight: bold;
+}
+
+.reason-row .reason-samples {
+    color: #64748b;
+    font-size: 11px;
+    margin-left: 6px;
 }

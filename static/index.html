@@ -10,29 +10,48 @@
 
 <link rel="stylesheet" href="/static/style.css">
 
-<!-- Signal Panel Style -->
-<style>
-#signalBox {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    background: #111827;
-    padding: 12px 15px;
-    border-radius: 10px;
-    color: #fff;
-    font-family: Arial;
-    font-size: 13px;
-    border: 1px solid #2d3748;
-    z-index: 999;
-    min-width: 160px;
-}
-</style>
-
 </head>
 
 <body>
 
 <div id="notification"></div>
+
+<!-- Angel One Settings -->
+<button id="settingsBtn" title="Angel One SmartAPI Settings">⚙️</button>
+
+<div id="settingsModal" class="modal-overlay">
+    <div class="modal-box">
+
+        <h2>⚙️ Angel One SmartAPI Settings</h2>
+        <p class="modal-sub">
+            Used only to fetch a more reliable PCR number. Saved in
+            a local file on this machine only - never sent anywhere
+            else.
+        </p>
+
+        <div id="settingsStatus" class="settings-status"></div>
+
+        <label for="angelApiKey">API Key</label>
+        <input type="password" id="angelApiKey" placeholder="Your SmartAPI key">
+
+        <label for="angelClientCode">Client Code</label>
+        <input type="text" id="angelClientCode" placeholder="Your Angel One client ID">
+
+        <label for="angelMpin">MPIN</label>
+        <input type="password" id="angelMpin" placeholder="Your 4-6 digit MPIN">
+
+        <label for="angelTotpSecret">TOTP Secret</label>
+        <input type="password" id="angelTotpSecret" placeholder="From your authenticator app setup">
+
+        <div id="settingsMessage"></div>
+
+        <div class="modal-actions">
+            <button id="settingsCancel" class="btn-secondary">Cancel</button>
+            <button id="settingsSave" class="btn-primary">Save</button>
+        </div>
+
+    </div>
+</div>
 
 <div class="container">
 
@@ -46,6 +65,7 @@
         <div class="card">
             <div class="title">NIFTY PRICE</div>
             <div class="value" id="price">Loading...</div>
+            <div class="price-change" id="priceChange"></div>
         </div>
 
         <div class="card">
@@ -85,80 +105,256 @@
 
     </div>
 
-    <!-- Signal Overlay Panel -->
-    <div id="signalBox">
-        Loading signal...
-    </div>
+    <!-- ==========================
+     DASHBOARD
+========================== -->
 
-    <!-- Live Chart -->
-    <div class="chart-card">
+<div class="dashboard">
 
-        <h2>📈 Live Candlestick Chart</h2>
+    <!-- LEFT SIDE -->
+    <div>
 
-        <div id="chart">
-            Chart Loading...
+        <!-- Live Chart -->
+        <div class="chart-card">
+
+            <div class="chart-header-row">
+
+                <h2>📈 Live Candlestick Chart</h2>
+
+                <div id="timeframeSelector">
+                    <button class="tf-btn" data-interval="1m">1m</button>
+                    <button class="tf-btn" data-interval="2m">2m</button>
+                    <button class="tf-btn tf-active" data-interval="5m">5m</button>
+                    <button class="tf-btn" data-interval="15m">15m</button>
+                    <button class="tf-btn" data-interval="30m">30m</button>
+                    <button class="tf-btn" data-interval="60m">1h</button>
+                    <button class="tf-btn" data-interval="1d">1D</button>
+                    <button class="tf-btn" data-interval="1wk">1W</button>
+                    <button class="tf-btn" data-interval="1mo">1M</button>
+                </div>
+
+            </div>
+
+            <div id="chart">
+                Chart Loading...
+            </div>
+
         </div>
 
     </div>
-	
-	<!-- ==========================
-     SIGNAL HISTORY
-========================== -->
 
-<div class="chart-card">
+    <!-- RIGHT SIDE -->
+    <div class="side-panel">
 
-    <h2>📋 Signal History</h2>
+        <!-- ==========================
+             SIGNAL HISTORY
+        ========================== -->
 
-    <div id="historyBox">
+        <div class="chart-card side-card-history">
 
-        No Signal Yet...
+            <h2>📋 Signal History</h2>
+
+            <div id="historyBox">
+
+                No Signal Yet...
+
+            </div>
+
+        </div>
+
+        <!-- ==========================
+             RISK / REWARD
+        ========================== -->
+
+        <div class="chart-card side-card-risk">
+
+            <h2>📊 Risk / Reward</h2>
+
+            <div id="riskPanel">
+
+                <div class="risk-row">
+                    <span>Entry</span>
+                    <span id="rrEntry">0.00</span>
+                </div>
+
+                <div class="risk-row">
+                    <span>Stop Loss</span>
+                    <span id="rrSL">0.00</span>
+                </div>
+
+                <div class="risk-row">
+                    <span>Risk</span>
+                    <span id="rrRisk">0.00</span>
+                </div>
+
+                <div class="risk-row">
+                    <span>Target 1</span>
+                    <span id="rrTarget">0.00</span>
+                </div>
+
+                <div class="risk-row">
+                    <span>Reward</span>
+                    <span id="rrReward">0.00</span>
+                </div>
+
+                <div class="risk-row">
+                    <span>R:R Ratio</span>
+                    <span id="rrRatio">0 : 0</span>
+                </div>
+
+            </div>
+
+        </div>
 
     </div>
 
 </div>
 
-<!-- ==========================
-     RISK / REWARD
-========================== -->
+<div class="mini-card-row">
 
-<div class="chart-card">
+    <div class="chart-card mini-card mini-card-list">
 
-    <h2>📊 Risk / Reward</h2>
+        <h2>📊 Market Levels</h2>
 
-    <div id="riskPanel">
+        <div id="marketPanel">
 
-        <div class="risk-row">
-            <span>Entry</span>
-            <span id="rrEntry">0.00</span>
-        </div>
+            <div class="mini-row">
+                <span>Open</span>
+                <span id="mOpen">0.00</span>
+            </div>
 
-        <div class="risk-row">
-            <span>Stop Loss</span>
-            <span id="rrSL">0.00</span>
-        </div>
+            <div class="mini-row">
+                <span>High</span>
+                <span id="mHigh">0.00</span>
+            </div>
 
-        <div class="risk-row">
-            <span>Risk</span>
-            <span id="rrRisk">0.00</span>
-        </div>
+            <div class="mini-row">
+                <span>Low</span>
+                <span id="mLow">0.00</span>
+            </div>
 
-        <div class="risk-row">
-            <span>Target 1</span>
-            <span id="rrTarget">0.00</span>
-        </div>
+            <div class="mini-row">
+                <span>Prev Close</span>
+                <span id="mPrev">0.00</span>
+            </div>
 
-        <div class="risk-row">
-            <span>Reward</span>
-            <span id="rrReward">0.00</span>
-        </div>
-
-        <div class="risk-row">
-            <span>R:R Ratio</span>
-            <span id="rrRatio">0 : 0</span>
         </div>
 
     </div>
 
+    <div class="chart-card mini-card">
+
+        <h2>📈 Option Chain (Total)</h2>
+
+        <div class="oc-row">
+            <div class="oc-col">
+                <span class="oc-label">Call OI</span>
+                <span class="oc-value oc-call" id="ocCallOI">--</span>
+                <span class="oc-change" id="ocCallChange">--</span>
+            </div>
+            <div class="oc-col">
+                <span class="oc-label">Put OI</span>
+                <span class="oc-value oc-put" id="ocPutOI">--</span>
+                <span class="oc-change" id="ocPutChange">--</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="chart-card mini-card">
+
+        <h2>⚖️ Put Call Ratio (OI)</h2>
+
+        <div id="pcrGaugeWrap">
+
+            <svg id="pcrGauge" viewBox="0 0 200 115" width="140" height="82">
+
+                <path d="M10,100 A90,90 0 0,1 190,100"
+                    fill="none" stroke="#334155" stroke-width="14"
+                    stroke-linecap="round"/>
+
+                <path d="M10,100 A90,90 0 0,1 190,100"
+                    fill="none" stroke="url(#pcrGradient)"
+                    stroke-width="14" stroke-linecap="round"/>
+
+                <defs>
+                    <linearGradient id="pcrGradient"
+                        x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#22c55e"/>
+                        <stop offset="50%" stop-color="#facc15"/>
+                        <stop offset="100%" stop-color="#ef4444"/>
+                    </linearGradient>
+                </defs>
+
+                <line id="pcrNeedle" x1="100" y1="100" x2="100" y2="28"
+                    stroke="#ffffff" stroke-width="3"
+                    stroke-linecap="round"
+                    transform="rotate(-90 100 100)"/>
+
+                <circle cx="100" cy="100" r="6" fill="#ffffff"/>
+
+            </svg>
+
+            <div id="pcrValueBig">--</div>
+            <div id="pcrSentiment">--</div>
+            <div id="pcrSource" class="mini-card-sub"></div>
+
+        </div>
+
+    </div>
+
+    <div class="chart-card mini-card">
+
+        <h2>🎯 Max Pain</h2>
+
+        <div id="maxPainValue">--</div>
+        <div class="mini-card-sub">Expected Expiry Level</div>
+
+    </div>
+
+    <div class="chart-card mini-card">
+
+        <h2>📈 Market Trend</h2>
+
+        <div id="trendValue">--</div>
+        <div id="trendLabel" class="mini-card-sub">--</div>
+
+    </div>
+
+    <div class="chart-card mini-card" id="tradePerfCard" style="cursor:pointer;">
+
+        <h2>🎯 Trade Win Rate</h2>
+
+        <div id="winRateValue">--</div>
+        <div id="winRateSub" class="mini-card-sub">Click for details</div>
+
+    </div>
+
+</div>
+
+<!-- Trade Performance / Loss Analysis Modal -->
+<div id="tradePerfModal" class="modal-overlay">
+    <div class="modal-box" style="max-width:600px;">
+
+        <h2>🎯 Trade Win/Loss Analysis</h2>
+        <p class="modal-sub">
+            Tracks every confirmed BUY/SELL signal as a paper trade
+            from when this feature was turned on, and checks whether
+            it hit Target (WIN) or Stop Loss (LOSS) first.
+        </p>
+
+        <div id="tradePerfSummary" class="trade-perf-summary"></div>
+
+        <h3 class="trade-perf-subheading">
+            Reasons most associated with losses
+        </h3>
+        <div id="tradePerfReasons"></div>
+
+        <div class="modal-actions">
+            <button id="tradePerfClose" class="btn-secondary">Close</button>
+        </div>
+
+    </div>
 </div>
 
     <div class="footer">
@@ -174,6 +370,9 @@
 
 <script src="/static/app.js"></script>
 <script src="/static/charts.js"></script>
+<script src="/static/pcr.js"></script>
+<script src="/static/settings.js"></script>
+<script src="/static/trade_performance.js"></script>
 
 </body>
 

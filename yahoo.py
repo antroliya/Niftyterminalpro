@@ -5,8 +5,7 @@ yahoo.py
 =========================================
 """
 
-import json
-import urllib.request
+import aiohttp
 import urllib.parse
 
 from config import (
@@ -22,37 +21,49 @@ class YahooAPI:
     def __init__(self):
         pass
 
-    def chart(
+    async def chart(
         self,
         symbol="^NSEI",
         interval=DEFAULT_INTERVAL,
         range_=DEFAULT_RANGE
     ):
 
-        symbol = urllib.parse.quote(symbol)
+        symbol_q = urllib.parse.quote(symbol)
 
         url = (
             f"{YAHOO_BASE_URL}/v8/finance/chart/"
-            f"{symbol}"
+            f"{symbol_q}"
             f"?interval={interval}"
             f"&range={range_}"
             f"&includePrePost=false"
         )
 
-        request = urllib.request.Request(
-            url,
-            headers=HEADERS
-        )
+        timeout = aiohttp.ClientTimeout(total=15)
 
-        with urllib.request.urlopen(request, timeout=15) as response:
+        async with aiohttp.ClientSession(
+            headers=HEADERS,
+            timeout=timeout
+        ) as session:
 
-            return json.loads(
-                response.read().decode("utf-8")
-            )
+            async with session.get(url) as response:
 
-    def last_price(self, symbol="^NSEI"):
+                response.raise_for_status()
 
-        data = self.chart(symbol)
+                # FIX: aiohttp's response.json() strictly validates
+                # the Content-Type header by default and raises
+                # ContentTypeError if it isn't exactly
+                # "application/json". Yahoo Finance's API doesn't
+                # always send that exact header, which was silently
+                # breaking every single call (both /api/signal and
+                # /api/candles) right after this urllib->aiohttp
+                # migration. content_type=None disables that check,
+                # matching the old urllib behavior which never
+                # cared about the header at all.
+                return await response.json(content_type=None)
+
+    async def last_price(self, symbol="^NSEI"):
+
+        data = await self.chart(symbol)
 
         result = data["chart"]["result"][0]
 

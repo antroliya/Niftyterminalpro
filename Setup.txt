@@ -1,0 +1,44 @@
+D:\NiftyTerminalPro> rmdir /s /q .venv
+D:\NiftyTerminalPro> py -3.13 -m venv .venv
+D:\NiftyTerminalPro> .venv\Scripts\activate
+(.venv) D:\NiftyTerminalPro> pip install -r requirements.txt
+(.venv) D:\NiftyTerminalPro> playwright install chromium
+
+D:\NiftyTerminalPro
+cd D:\NiftyTerminalPro
+python -m venv .venv
+
+.venv\Scripts\activate
+
+
+
+pip install -r requirements.txt --break-system-packages
+
+
+
+
+
+
+
+
+Steps: Startup
+1. NSSM download karo — nssm.cc/download se, zip extract karo (jaise C:\nssm\).
+2. Service install karo — Command Prompt Administrator mode mein:
+C:\nssm\win64\nssm.exe install NiftyTerminalPro
+Ek GUI window khulegi, usme bharo:
+
+Path: D:\NiftyTerminalPro\.venv\Scripts\python.exe
+Startup directory: D:\NiftyTerminalPro
+Arguments: app.py
+
+"Install service" click karo.
+3. Control karne ke commands:
+:: Start
+nssm start NiftyTerminalPro
+
+:: Stop
+nssm stop NiftyTerminalPro
+
+:: Startup se hatana (permanently remove service)
+nssm remove NiftyTerminalPro confirm
+Ya services.msc khol ke bhi GUI se start/stop/restart kar sakte ho — wahan "NiftyTerminalPro" naam se dikhega, right-click karke Start/Stop/Properties (Startup type: Automatic/Manual/Disabled) set kar sakte ho.

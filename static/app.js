@@ -1,7 +1,5 @@
 let lastSignal = "";
 
-let signalHistory = [];
-
 // ==========================
 // PLAY SOUND
 // ==========================
@@ -97,42 +95,84 @@ function showNotification(oldSignal, newSignal) {
 }
 
 // ==========================
-// SIGNAL HISTORY
+// SIGNAL HISTORY (server-persisted)
 // ==========================
+//
+// The server records signal changes on its own timer (see
+// signal_history.py / app.py) so history keeps growing even if no
+// browser tab is open. This just renders whatever the server has.
 
-function updateHistory(signal) {
+function renderHistory(entries) {
 
-    const now = new Date().toLocaleTimeString();
+    const box = document.getElementById("historyBox");
 
-    let cls = "history-hold";
+    if (!box) return;
 
-    if (signal.includes("BUY")) {
-
-        cls = "history-buy";
-
-    }
-    else if (signal.includes("SELL")) {
-
-        cls = "history-sell";
-
+    if (!entries || entries.length === 0) {
+        box.innerHTML = "No Signal Yet...";
+        return;
     }
 
-    signalHistory.unshift(
-        `<div>
-            <span class="history-time">${now}</span>
-            <span class="${cls}">${signal}</span>
-        </div>`
-    );
+    box.innerHTML = entries.map(e => {
 
-    // Keep only last 20 signals
-    if (signalHistory.length > 20) {
+        let cls = "history-hold";
 
-        signalHistory.pop();
+        if (e.signal.includes("BUY")) {
+            cls = "history-buy";
+        }
+        else if (e.signal.includes("SELL")) {
+            cls = "history-sell";
+        }
 
+        // Older entries saved before this feature won't have
+        // confidence/entry - show them without those extras.
+        const extras = [];
+
+        if (e.confidence !== undefined && e.confidence !== null) {
+            extras.push(`${e.confidence}%`);
+        }
+
+        if (e.entry !== undefined && e.entry !== null) {
+            extras.push(`@ ${e.entry}`);
+        }
+
+        const extrasHtml = extras.length
+            ? ` <span class="history-extra">${extras.join(" ")}</span>`
+            : "";
+
+        // FIX: reasons weren't stored/shown at all before - when a
+        // signal turned out wrong there was no way to see which
+        // confirmation layers actually fired at the time. Shown as
+        // a hover tooltip to avoid cluttering the compact history
+        // list; older entries saved before this feature won't have
+        // any (empty title, harmless).
+        const reasonsTitle = (e.reasons && e.reasons.length)
+            ? e.reasons.join(", ")
+            : "";
+
+        return `<div title="${reasonsTitle}">
+            <span class="history-time">${e.time}</span>
+            <span class="${cls}">${e.signal}</span>${extrasHtml}
+        </div>`;
+
+    }).join("");
+
+}
+
+async function loadSignalHistory() {
+
+    try {
+
+        const res = await fetch("/api/signal-history");
+        const data = await res.json();
+
+        if (data.history) {
+            renderHistory(data.history);
+        }
+
+    } catch (err) {
+        console.log("Signal History Fetch Error:", err);
     }
-
-    document.getElementById("historyBox").innerHTML =
-        signalHistory.join("");
 
 }
 
@@ -145,6 +185,21 @@ function updateRiskReward(signal) {
     const entry = signal.entry;
     const sl = signal.stoploss;
     const target = signal.target1;
+
+    // FIX: these are null during HOLD now (no active trade) -
+    // null.toFixed() would crash the whole loadData() call, silently
+    // breaking everything after it too. Show "--" instead.
+    if (entry === null || sl === null || target === null) {
+
+        document.getElementById("rrEntry").innerText = "--";
+        document.getElementById("rrSL").innerText = "--";
+        document.getElementById("rrTarget").innerText = "--";
+        document.getElementById("rrRisk").innerText = "--";
+        document.getElementById("rrReward").innerText = "--";
+        document.getElementById("rrRatio").innerText = "--";
+
+        return;
+    }
 
     let risk = 0;
     let reward = 0;
@@ -197,6 +252,20 @@ async function loadData() {
         document.getElementById("price").innerText =
             data.price.toFixed(2);
 
+        // PRICE CHANGE (+/- vs previous close)
+        const priceChangeEl = document.getElementById("priceChange");
+
+        if (priceChangeEl && data.change !== null && data.change !== undefined) {
+
+            const sign = data.change >= 0 ? "+" : "";
+
+            priceChangeEl.innerText =
+                `${sign}${data.change.toFixed(2)} (${sign}${data.change_percent.toFixed(2)}%)`;
+
+            priceChangeEl.className = "price-change";
+            priceChangeEl.classList.add(data.change >= 0 ? "buy" : "sell");
+        }
+
         // SIGNAL
         document.getElementById("signal").innerText =
             data.signal.signal;
@@ -205,21 +274,51 @@ async function loadData() {
         document.getElementById("confidence").innerText =
             data.signal.confidence + " %";
 
+        // FIX: entry/SL/target1/target2 are now null during HOLD
+        // (no active trade to show levels for, was misleadingly
+        // showing stale/default BUY-direction numbers before) -
+        // .toFixed() on null would crash, so show "--" instead.
+
         // ENTRY
         document.getElementById("entry").innerText =
-            data.signal.entry.toFixed(2);
+            data.signal.entry !== null ? data.signal.entry.toFixed(2) : "--";
 
         // STOP LOSS
         document.getElementById("sl").innerText =
-            data.signal.stoploss.toFixed(2);
+            data.signal.stoploss !== null ? data.signal.stoploss.toFixed(2) : "--";
 
         // TARGET 1
         document.getElementById("t1").innerText =
-            data.signal.target1.toFixed(2);
+            data.signal.target1 !== null ? data.signal.target1.toFixed(2) : "--";
 
         // TARGET 2
         document.getElementById("t2").innerText =
-            data.signal.target2.toFixed(2);
+            data.signal.target2 !== null ? data.signal.target2.toFixed(2) : "--";
+
+        // ==========================
+        // MARKET TREND
+        // ==========================
+
+        const trendValue = document.getElementById("trendValue");
+        const trendLabel = document.getElementById("trendLabel");
+
+        if (trendValue && trendLabel && data.trend) {
+
+            trendValue.innerText = data.trend.trend;
+            trendLabel.innerText = data.trend.label;
+
+            trendValue.className = "";
+
+            if (data.trend.trend === "BULLISH") {
+                trendValue.classList.add("buy");
+            }
+            else if (data.trend.trend === "BEARISH") {
+                trendValue.classList.add("sell");
+            }
+            else {
+                trendValue.classList.add("hold");
+            }
+        }
 
         // ==========================
         // SIGNAL COLOR
@@ -263,19 +362,14 @@ if (
         data.signal.signal
     );
 
-    updateHistory(
-        data.signal.signal
-    );
-	
+    // Signal history is now recorded server-side (see
+    // signal_history.py) independent of the browser, and rendered
+    // via loadSignalHistory()/renderHistory() below - no need to
+    // track it client-side here anymore.
+
 }
 
 lastSignal = data.signal.signal;
-
-if (signalHistory.length === 0) {
-
-    updateHistory(data.signal.signal);
-
-}
 
 // ==========================
 // RISK / REWARD
@@ -303,6 +397,8 @@ updateRiskReward(
 
 // FIRST LOAD
 loadData();
+loadSignalHistory();
 
 // AUTO REFRESH
 setInterval(loadData, 5000);
+setInterval(loadSignalHistory, 5000);
